@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/features/auth/client-auth";
 import { HomeTab } from "@/features/miniapp/tabs/home-tab";
 import { ProfileTab, type ProfileUser } from "@/features/miniapp/tabs/profile-tab";
@@ -38,8 +38,23 @@ export default function StudentAppPage() {
     setRefreshTick((tick) => tick + 1);
   }, []);
 
+  // "O'rganish" tabi sessiya ichida Orqaga tugmasini o'zi qayta ishlashi uchun.
+  const studyBackHandlerRef = useRef<(() => boolean) | null>(null);
+  const registerStudyBackHandler = useCallback((handler: (() => boolean) | null) => {
+    studyBackHandlerRef.current = handler;
+  }, []);
+
   const handleBackToHome = useCallback(() => {
+    if (studyBackHandlerRef.current?.()) return;
     setActiveTab("home");
+  }, []);
+
+  // Sessiyadan keyin streak yangilansin, lekin ekran skeleton'ga almashmasin.
+  const refreshProfileSilently = useCallback(async () => {
+    const res = await apiFetch<UserProfileResponse>("/api/app/me");
+    if (res.ok) {
+      setUser(res.data);
+    }
   }, []);
 
   useTelegramBackButton(activeTab !== "home", handleBackToHome);
@@ -151,7 +166,13 @@ export default function StudentAppPage() {
               />
             ) : null}
 
-            {activeTab === "study" ? <StudyTab dict={dict} /> : null}
+            {activeTab === "study" ? (
+              <StudyTab
+                dict={dict}
+                registerBackHandler={registerStudyBackHandler}
+                onSessionFinished={() => void refreshProfileSilently()}
+              />
+            ) : null}
 
             {activeTab === "stats" ? (
               <StatsTab
