@@ -536,58 +536,60 @@ async function upsertDeckWithWords(params: {
 async function main() {
   console.log("Seeding B2 Words database...");
 
-  // 1. Demo users matching DEV_PERSONA_TELEGRAM_IDS
-  await prisma.user.upsert({
-    where: { telegramId: BigInt(100000001) },
-    create: {
-      telegramId: BigInt(100000001),
-      username: "superadmin_dev",
-      firstName: "Asadbek",
-      lastName: "SuperAdmin",
-      role: Role.SUPER_ADMIN,
-      placementLevel: CefrLevel.C1,
-      placementScore: 19,
-      streakCurrent: 12,
-      streakLongest: 15,
-      streakFreezes: 2,
-    },
-    update: {
-      role: Role.SUPER_ADMIN,
-    },
-  });
+  // 1. Demo users matching DEV_PERSONA_TELEGRAM_IDS (never in production)
+  if (process.env.VERCEL_ENV !== "production") {
+    await prisma.user.upsert({
+      where: { telegramId: BigInt(100000001) },
+      create: {
+        telegramId: BigInt(100000001),
+        username: "superadmin_dev",
+        firstName: "Asadbek",
+        lastName: "SuperAdmin",
+        role: Role.SUPER_ADMIN,
+        placementLevel: CefrLevel.C1,
+        placementScore: 19,
+        streakCurrent: 12,
+        streakLongest: 15,
+        streakFreezes: 2,
+      },
+      update: {
+        role: Role.SUPER_ADMIN,
+      },
+    });
 
-  await prisma.user.upsert({
-    where: { telegramId: BigInt(100000002) },
-    create: {
-      telegramId: BigInt(100000002),
-      username: "admin_dev",
-      firstName: "Dilnoza",
-      lastName: "Admin",
-      role: Role.ADMIN,
-      placementLevel: CefrLevel.B2,
-      placementScore: 15,
-      streakCurrent: 5,
-      streakLongest: 9,
-    },
-    update: {
-      role: Role.ADMIN,
-    },
-  });
+    await prisma.user.upsert({
+      where: { telegramId: BigInt(100000002) },
+      create: {
+        telegramId: BigInt(100000002),
+        username: "admin_dev",
+        firstName: "Dilnoza",
+        lastName: "Admin",
+        role: Role.ADMIN,
+        placementLevel: CefrLevel.B2,
+        placementScore: 15,
+        streakCurrent: 5,
+        streakLongest: 9,
+      },
+      update: {
+        role: Role.ADMIN,
+      },
+    });
 
-  await prisma.user.upsert({
-    where: { telegramId: BigInt(100000003) },
-    create: {
-      telegramId: BigInt(100000003),
-      username: "student_dev",
-      firstName: "Sardor",
-      lastName: "Talaba",
-      role: Role.STUDENT,
-      dailyGoalNew: 10,
-      streakCurrent: 3,
-      streakLongest: 3,
-    },
-    update: {},
-  });
+    await prisma.user.upsert({
+      where: { telegramId: BigInt(100000003) },
+      create: {
+        telegramId: BigInt(100000003),
+        username: "student_dev",
+        firstName: "Sardor",
+        lastName: "Talaba",
+        role: Role.STUDENT,
+        dailyGoalNew: 10,
+        streakCurrent: 3,
+        streakLongest: 3,
+      },
+      update: {},
+    });
+  }
 
   // 2. 50 CEFR B2 words across 2 core decks
   await upsertDeckWithWords({
