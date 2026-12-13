@@ -1,0 +1,26 @@
+{
+  "name": "cefrvocab-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "B2 Words Telegram bot: /start entry point and daily reminders (Railway worker)",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "grammy": "^1.30.0",
+    "node-cron": "^3.0.3",
+    "prisma": "6.19.3",
+    "tsx": "^4.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/node-cron": "^3.0.11",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -25,7 +25,7 @@ export interface DeckSummary {
   slug: string;
   title: string;
   description: string | null;
-  level: "B1" | "B2" | "C1";
+  level: "A1" | "A2" | "B1" | "B2" | "C1";
   topic: string;
   coverImageUrl: string | null;
   totalWords: number;
