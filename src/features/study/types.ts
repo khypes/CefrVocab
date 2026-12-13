@@ -30,6 +30,8 @@ export interface DeckSummary {
   coverImageUrl: string | null;
   totalWords: number;
   learnedWords: number;
+  /** Foydalanuvchining aniqlangan darajasiga mos to'plam. */
+  recommended: boolean;
   /** Hozir takrorlash vaqti kelgan so'zlar. */
   dueCount: number;
   /** Bugun yana o'rganish mumkin bo'lgan yangi so'zlar (kunlik maqsad hisobga olingan). */

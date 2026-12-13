@@ -63,12 +63,22 @@ function DeckCard({
             {deck.topic}
           </p>
         </div>
-        <span
-          className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold"
-          style={{ backgroundColor: "var(--bg-primary)", color: "var(--accent)" }}
-        >
-          {deck.level}
-        </span>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <span
+            className="rounded-full px-2.5 py-1 text-[11px] font-bold"
+            style={{ backgroundColor: "var(--bg-primary)", color: "var(--accent)" }}
+          >
+            {deck.level}
+          </span>
+          {deck.recommended ? (
+            <span
+              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              style={{ backgroundColor: "var(--accent)", color: "var(--accent-foreground)" }}
+            >
+              {t.recommendedBadge}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center">

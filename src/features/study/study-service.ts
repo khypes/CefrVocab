@@ -2,6 +2,7 @@ import { ExerciseType, Prisma, type User } from "@prisma/client";
 import { prisma } from "@/shared/db/prisma";
 import { AppError, notFoundError } from "@/shared/lib/errors";
 import { applySm2, createInitialSm2State, type ReviewGrade } from "@/features/srs/sm2";
+import { levelStudyOrder } from "@/features/placement/placement";
 import {
   applyStudyDay,
   dayNumberToStoredDate,
@@ -107,8 +108,16 @@ export async function listDecks(
   ]);
 
   const statByDeck = new Map(stats.map((row) => [row.deckId, row]));
+  const levelOrder = levelStudyOrder(user.placementLevel);
+  const levelRank = (level: string) => {
+    const index = levelOrder.indexOf(level);
+    return index === -1 ? levelOrder.length : index;
+  };
 
-  const summaries: DeckSummary[] = decks.map((deck) => {
+  // O'z darajasidagi to'plamlar birinchi, keyin yuqoriroqlar, oxirida pastroqlar.
+  const orderedDecks = [...decks].sort((a, b) => levelRank(a.level) - levelRank(b.level));
+
+  const summaries: DeckSummary[] = orderedDecks.map((deck) => {
     const stat = statByDeck.get(deck.id);
     const learnedWords = stat?.learned ?? 0;
     const totalWords = deck._count.words;
@@ -122,12 +131,59 @@ export async function listDecks(
       coverImageUrl: deck.coverImageUrl,
       totalWords,
       learnedWords,
+      recommended: user.placementLevel !== null && deck.level === user.placementLevel,
       dueCount: stat?.due ?? 0,
       newToday: Math.min(Math.max(0, totalWords - learnedWords), dailyNewRemaining),
     };
   });
 
   return { decks: summaries, dailyGoalNew: user.dailyGoalNew, dailyNewRemaining };
+}
+
+/**
+ * Yangi so'zlar tanlovi. Aniq deck so'ralmagan bo'lsa, foydalanuvchining darajasidagi
+ * to'plamlardan boshlanadi, so'ng yuqoriroq, oxirida pastroq darajalar.
+ */
+async function pickFreshWords(
+  user: User,
+  wordFilter: Prisma.WordWhereInput,
+  take: number,
+  deckId: string | undefined,
+): Promise<SelectedWord[]> {
+  const notSeen = { userWords: { none: { userId: user.id } } };
+
+  if (deckId || !user.placementLevel) {
+    return prisma.word.findMany({
+      where: { ...wordFilter, ...notSeen },
+      orderBy: [{ deck: { sortOrder: "asc" } }, { createdAt: "asc" }, { id: "asc" }],
+      take,
+      select: WORD_SELECT,
+    });
+  }
+
+  const decks = await prisma.deck.findMany({
+    where: { isPublished: true },
+    select: { id: true, level: true, sortOrder: true },
+  });
+  const order = levelStudyOrder(user.placementLevel);
+  const rank = (level: string) => {
+    const index = order.indexOf(level);
+    return index === -1 ? order.length : index;
+  };
+  decks.sort((a, b) => rank(a.level) - rank(b.level) || a.sortOrder - b.sortOrder);
+
+  const picked: SelectedWord[] = [];
+  for (const deck of decks) {
+    if (picked.length >= take) break;
+    const words = await prisma.word.findMany({
+      where: { deckId: deck.id, ...notSeen },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: take - picked.length,
+      select: WORD_SELECT,
+    });
+    picked.push(...words);
+  }
+  return picked;
 }
 
 /**
@@ -154,14 +210,7 @@ export async function buildSession(
   const newSlots = Math.min(params.limit - dueRows.length, dailyNewRemaining);
 
   const freshWords =
-    newSlots > 0
-      ? await prisma.word.findMany({
-          where: { ...wordFilter, userWords: { none: { userId: user.id } } },
-          orderBy: [{ deck: { sortOrder: "asc" } }, { createdAt: "asc" }, { id: "asc" }],
-          take: newSlots,
-          select: WORD_SELECT,
-        })
-      : [];
+    newSlots > 0 ? await pickFreshWords(user, wordFilter, newSlots, params.deckId) : [];
 
   const cards: StudyCard[] = [
     ...dueRows.map((row) => toCard(row.word, "due", row.isLeech)),

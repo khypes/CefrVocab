@@ -137,6 +137,7 @@ model Word {
   importJob            ImportJob? @relation(fields: [importJobId], references: [id], onDelete: SetNull)
   userWords            UserWord[]
   reviewLogs           ReviewLog[]
+  audios               WordAudio[]
 
   @@unique([deckId, normalizedWord])
   @@index([deckId])
@@ -282,4 +283,18 @@ model BroadcastJob {
   admin           User            @relation(fields: [adminId], references: [id], onDelete: Cascade)
 
   @@index([createdAt])
+}
+
+/// ElevenLabs bilan bir marta yaratilgan talaffuz: har bir so'z/misol uchun faqat bitta nusxa.
+model WordAudio {
+  id        String   @id @default(cuid())
+  wordId    String
+  kind      String   // "word" | "example"
+  mimeType  String   @default("audio/mpeg")
+  audio     Bytes
+  createdAt DateTime @default(now())
+
+  word      Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([wordId, kind])
 }

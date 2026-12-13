@@ -69,6 +69,7 @@ export interface Dictionary {
     gradeHard: string;
     gradeGood: string;
     pronounce: string;
+    recommendedBadge: string;
     newBadge: string;
     reviewBadge: string;
     leechBadge: string;
@@ -107,6 +108,25 @@ export interface Dictionary {
     designSheetCta: string;
     designSheetTitle: string;
     designSheetDesc: string;
+    levelLabel: string;
+    levelUnknown: string;
+    retakePlacement: string;
+  };
+  placement: {
+    introTitle: string;
+    introDesc: string;
+    startCta: string;
+    questionOf: string;
+    prompt: string;
+    dontKnow: string;
+    loadError: string;
+    notEnoughWords: string;
+    submitting: string;
+    resultTitle: string;
+    resultScore: string;
+    resultHint: string;
+    continueCta: string;
+    levelNames: { A1: string; A2: string; B1: string; B2: string };
   };
   gdpr: {
     title: string;
