@@ -1,16 +1,26 @@
-# B2 Words bot (Railway worker)
+# CEFR Quiz bot (Railway worker)
 
-Minimal bot: `/start` opens the Mini App, `/eslatma_on` / `/eslatma_off` toggle reminders, and an hourly cron
-(UTC) sends the daily reminder to users whose `reminderHourUtc` is the current hour and who have not studied yet today.
-All learning features live in the Mini App.
+To'liq mustaqil Telegram quiz-bot: WebApp shart emas. Bot to'g'ridan-to'g'ri bazadan ishlaydi.
+
+- `/start`: tanishuv; `/test`: A1–B2 darajani aniqlash testi (20 savol, "Bilmayman" tugmasi bor)
+- `/quiz`: kunlik quiz (SM-2): avval takrorlash vaqti kelgan so'zlar, keyin kunlik maqsad doirasida yangi so'zlar.
+  Savol turlari: inglizcha→o'zbekcha, o'zbekcha→inglizcha, gapdagi bo'sh joy (so'z o'zlashtirilgan sari qiyinlashadi)
+- Javobdan keyin: tarjima, ta'rif, misol gap, keyingi takrorlash, streak, 🔊 talaffuz (ElevenLabs)
+- `/stats`, `/settings` (kunlik maqsad, eslatma soati), `/help`
+- Har soat boshida (UTC) eslatma cron'i
 
 ## Railway
 
-1. New Project → Deploy from GitHub → `khypes/CefrVocab`. `railway.json` selects `Dockerfile.bot`.
-2. Variables (same database as the Vercel app):
-   - `DATABASE_URL`: the Postgres URL (`postgres://...`, not `prisma+postgres://`)
+1. New Project → Deploy from GitHub → `khypes/CefrVocab`. `railway.json` `Dockerfile.bot` ni tanlaydi.
+2. Variables:
+   - `DATABASE_URL`: Postgres URL (`postgres://...`, `prisma+postgres://` emas), Vercel bilan bir xil baza
    - `TELEGRAM_BOT_TOKEN`
-   - `NEXT_PUBLIC_APP_URL`: `https://cefr-vocab.vercel.app`
-3. Keep a single replica. Two long-polling instances of one bot conflict (409).
+   - ixtiyoriy: `SUPER_ADMIN_TELEGRAM_ID`, `BOT_UTC_OFFSET_MIN` (standart 300 = Toshkent UTC+5),
+     `ELEVENLABS_API_KEY` (talaffuz uchun; `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID` ixtiyoriy),
+     `NEXT_PUBLIC_APP_URL` (faqat WebApp tugmasi kerak bo'lsa)
+3. Faqat bitta replica. Ikkita long-polling nusxa 409 xatosi beradi.
 
-Never commit tokens. The Vercel app and this worker must use the same bot token.
+Bot jadvallari (`BotQuestion`, `WordAudio`) Vercel build'dagi `prisma db push` orqali yaratiladi,
+shuning uchun avval shu o'zgarishlar `main` ga qo'shilib, Vercel deploy tugashi kerak.
+
+Tokenlarni hech qachon commit qilmang.

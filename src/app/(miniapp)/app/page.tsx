@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/features/auth/client-auth";
+import { PlacementTest } from "@/features/placement/components/placement-test";
 import { HomeTab } from "@/features/miniapp/tabs/home-tab";
 import { ProfileTab, type ProfileUser } from "@/features/miniapp/tabs/profile-tab";
 import { StatsTab } from "@/features/miniapp/tabs/stats-tab";
@@ -28,6 +29,7 @@ export default function StudentAppPage() {
   const [error, setError] = useState<string | null>(null);
   const [deletedMsg, setDeletedMsg] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [retakingPlacement, setRetakingPlacement] = useState(false);
   const { setMode } = useThemeMode();
 
   const dict = getDictionary(user?.locale);
@@ -57,7 +59,15 @@ export default function StudentAppPage() {
     }
   }, []);
 
-  useTelegramBackButton(activeTab !== "home", handleBackToHome);
+  const needsPlacement = user !== null && (user.placementLevel === null || retakingPlacement);
+
+  const handlePlacementCompleted = useCallback(() => {
+    setRetakingPlacement(false);
+    setActiveTab("study");
+    void refreshProfileSilently();
+  }, [refreshProfileSilently]);
+
+  useTelegramBackButton(activeTab !== "home" && !needsPlacement, handleBackToHome);
 
   useEffect(() => {
     let cancelled = false;
@@ -116,8 +126,9 @@ export default function StudentAppPage() {
     }
   }
 
-  const headerTitle =
-    activeTab === "home"
+  const headerTitle = needsPlacement
+    ? dict.placement.introTitle
+    : activeTab === "home"
       ? dict.appName
       : activeTab === "study"
         ? dict.study.title
@@ -125,8 +136,9 @@ export default function StudentAppPage() {
           ? dict.stats.title
           : dict.profile.title;
 
-  const headerSubtitle =
-    activeTab === "home"
+  const headerSubtitle = needsPlacement
+    ? undefined
+    : activeTab === "home"
       ? dict.tagline
       : activeTab === "study"
         ? dict.study.subtitle
@@ -154,6 +166,8 @@ export default function StudentAppPage() {
             retryLabel={dict.common.retry}
             onRetry={reloadProfile}
           />
+        ) : needsPlacement ? (
+          <PlacementTest dict={dict} onCompleted={handlePlacementCompleted} />
         ) : user ? (
           <>
             {activeTab === "home" ? (
@@ -190,13 +204,16 @@ export default function StudentAppPage() {
                 onUpdatePrefs={handleUpdatePrefs}
                 onDeleteAccount={handleDeleteAccount}
                 onPersonaSwitched={reloadProfile}
+                onRetakePlacement={() => setRetakingPlacement(true)}
               />
             ) : null}
           </>
         ) : null}
       </main>
 
-      <BottomTabBar activeTab={activeTab} onChange={setActiveTab} labels={dict.tabs} />
+      {needsPlacement ? null : (
+        <BottomTabBar activeTab={activeTab} onChange={setActiveTab} labels={dict.tabs} />
+      )}
     </div>
   );
 }

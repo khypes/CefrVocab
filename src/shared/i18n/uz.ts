@@ -69,6 +69,7 @@ export const uz: Dictionary = {
     gradeHard: "Qiyin",
     gradeGood: "Bildim",
     pronounce: "Talaffuzni eshitish",
+    recommendedBadge: "Sizning darajangiz",
     newBadge: "Yangi",
     reviewBadge: "Takror",
     leechBadge: "Qiyin so'z",
@@ -109,6 +110,32 @@ export const uz: Dictionary = {
     designSheetTitle: "iOS Bottom Sheet",
     designSheetDesc:
       "Bu komponent spring animatsiyasi, backdrop-blur va Telegram haptic feedback bilan ishlaydi.",
+    levelLabel: "Sizning darajangiz",
+    levelUnknown: "Hali aniqlanmagan",
+    retakePlacement: "Darajani qayta aniqlash",
+  },
+  placement: {
+    introTitle: "Darajangizni aniqlaymiz",
+    introDesc:
+      "20 ta qisqa savol: inglizcha so'zning o'zbekcha tarjimasini tanlang. Bilmasangiz, «Bilmayman» ni bosing, taxmin qilmang. Natijaga qarab sizga mos so'zlar tavsiya qilinadi.",
+    startCta: "Testni boshlash",
+    questionOf: "Savol",
+    prompt: "Bu so'zning tarjimasi qaysi?",
+    dontKnow: "Bilmayman",
+    loadError: "Test savollarini yuklab bo'lmadi",
+    notEnoughWords: "Test uchun yetarli so'z yo'q. Keyinroq urinib ko'ring.",
+    submitting: "Natija hisoblanmoqda...",
+    resultTitle: "Sizning darajangiz",
+    resultScore: "To'g'ri javoblar",
+    resultHint:
+      "O'rganish bo'limida shu darajadagi so'zlar birinchi bo'lib chiqadi. Darajani profilda qayta aniqlash mumkin.",
+    continueCta: "O'rganishni boshlash",
+    levelNames: {
+      A1: "Boshlang'ich",
+      A2: "Elementar",
+      B1: "O'rta",
+      B2: "O'rta-yuqori",
+    },
   },
   gdpr: {
     title: "Ma'lumotlarni o'chirish",

@@ -8,5 +8,10 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src"]
+  "include": [
+    "src",
+    "../src/features/srs",
+    "../src/features/placement/placement.ts",
+    "../src/features/quiz"
+  ]
 }

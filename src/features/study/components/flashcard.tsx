@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
 import { Volume2 } from "lucide-react";
 import type { ReviewGrade, StudyCard } from "@/features/study/types";
 import type { Dictionary } from "@/shared/i18n/types";
 import { cn } from "@/shared/lib/cn";
-import { isSpeechSupported, speakEnglish } from "@/shared/lib/speech";
+import { playWordAudio, prefetchWordAudio } from "@/shared/lib/speech";
 import { haptics } from "@/shared/lib/telegram-bridge";
 import { IosButton } from "@/shared/ui/ios-button";
 
@@ -15,11 +15,6 @@ const SWIPE_DISTANCE = 110;
 const SWIPE_SOFT_DISTANCE = 50;
 const SWIPE_VELOCITY = 500;
 const EXIT_DISTANCE = 520;
-
-/** Qo'llab-quvvatlash qiymati hech qachon o'zgarmaydi: obuna kerak emas. */
-function subscribeNever(): () => void {
-  return () => {};
-}
 
 function hashHue(text: string): number {
   let hash = 0;
@@ -107,8 +102,6 @@ export interface FlashcardProps {
 export function Flashcard({ card, isRelearn, labels, onGrade }: FlashcardProps) {
   const [flipped, setFlipped] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  // Serverda false, brauzerda haqiqiy qiymat: hydration xatosiz.
-  const speechSupported = useSyncExternalStore(subscribeNever, isSpeechSupported, () => false);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -120,6 +113,11 @@ export function Flashcard({ card, isRelearn, labels, onGrade }: FlashcardProps) 
   const mountedRef = useRef(true);
   const draggedRef = useRef(false);
   const onGradeRef = useRef(onGrade);
+
+  // Talaffuz audiosini oldindan yuklaymiz: bosilganda ovoz kechikmasdan chiqadi.
+  useEffect(() => {
+    prefetchWordAudio(card.wordId, "word");
+  }, [card.wordId]);
 
   useEffect(() => {
     onGradeRef.current = onGrade;
@@ -259,9 +257,24 @@ export function Flashcard({ card, isRelearn, labels, onGrade }: FlashcardProps) 
               </p>
               <p className="mt-3 text-sm leading-relaxed">{card.definitionEn}</p>
               <div className="mt-3 border-t pt-3" style={{ borderColor: "var(--border-subtle)" }}>
-                <p className="text-sm italic leading-relaxed">
-                  &ldquo;{card.exampleSentence}&rdquo;
-                </p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm italic leading-relaxed">
+                    &ldquo;{card.exampleSentence}&rdquo;
+                  </p>
+                  <button
+                    type="button"
+                    aria-label={labels.pronounce}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      haptics.selection();
+                      playWordAudio(card.wordId, "example", card.exampleSentence);
+                    }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+                    style={{ backgroundColor: "var(--bg-primary)", color: "var(--accent)" }}
+                  >
+                    <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
                 <p
                   className="mt-1 text-xs leading-relaxed"
                   style={{ color: "var(--text-secondary)" }}
@@ -273,21 +286,19 @@ export function Flashcard({ card, isRelearn, labels, onGrade }: FlashcardProps) 
           </motion.div>
         </div>
 
-        {speechSupported ? (
-          <button
-            type="button"
-            aria-label={labels.pronounce}
-            onClick={(event) => {
-              event.stopPropagation();
-              haptics.selection();
-              speakEnglish(card.word);
-            }}
-            className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full"
-            style={{ backgroundColor: "var(--bg-primary)", color: "var(--accent)" }}
-          >
-            <Volume2 className="h-5 w-5" aria-hidden="true" />
-          </button>
-        ) : null}
+        <button
+          type="button"
+          aria-label={labels.pronounce}
+          onClick={(event) => {
+            event.stopPropagation();
+            haptics.selection();
+            playWordAudio(card.wordId, "word", card.word);
+          }}
+          className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full"
+          style={{ backgroundColor: "var(--bg-primary)", color: "var(--accent)" }}
+        >
+          <Volume2 className="h-5 w-5" aria-hidden="true" />
+        </button>
 
         {/* Swipe ko'rsatkichlari */}
         <motion.div

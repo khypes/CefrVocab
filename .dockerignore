@@ -5,3 +5,6 @@ node_modules
 tests
 src
 public
+!src/features/srs
+!src/features/placement/placement.ts
+!src/features/quiz

@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bell, Check, Monitor, Moon, ShieldCheck, SlidersHorizontal, Sun, Trash2, UserCheck } from "lucide-react";
+import {
+  Bell,
+  Check,
+  Monitor,
+  Moon,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+  Trash2,
+  UserCheck,
+} from "lucide-react";
 import type { Dictionary } from "@/shared/i18n/types";
 import { DevPersonaSwitcher } from "@/features/auth/dev-switcher";
 import { haptics } from "@/shared/lib/telegram-bridge";
@@ -21,14 +31,18 @@ export interface ProfileUser {
   theme: ThemeMode;
   dailyGoalNew: number;
   remindersEnabled: boolean;
+  placementLevel: string | null;
 }
 
 interface ProfileTabProps {
   dict: Dictionary;
   user: ProfileUser;
-  onUpdatePrefs: (patch: Partial<Pick<ProfileUser, "theme" | "dailyGoalNew" | "remindersEnabled">>) => Promise<void>;
+  onUpdatePrefs: (
+    patch: Partial<Pick<ProfileUser, "theme" | "dailyGoalNew" | "remindersEnabled">>,
+  ) => Promise<void>;
   onDeleteAccount: () => Promise<void>;
   onPersonaSwitched: () => void;
+  onRetakePlacement: () => void;
 }
 
 export function ProfileTab({
@@ -37,6 +51,7 @@ export function ProfileTab({
   onUpdatePrefs,
   onDeleteAccount,
   onPersonaSwitched,
+  onRetakePlacement,
 }: ProfileTabProps) {
   const { mode, setMode } = useThemeMode();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -107,6 +122,20 @@ export function ProfileTab({
             {dict.common.saved}
           </span>
         ) : null}
+      </IosCard>
+
+      <IosCard className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+            {dict.profile.levelLabel}
+          </p>
+          <p className="text-2xl font-extrabold" style={{ color: "var(--accent)" }}>
+            {user.placementLevel ?? dict.profile.levelUnknown}
+          </p>
+        </div>
+        <IosButton variant="secondary" onClick={onRetakePlacement}>
+          {dict.profile.retakePlacement}
+        </IosButton>
       </IosCard>
 
       <IosCard className="space-y-4">
@@ -250,7 +279,11 @@ export function ProfileTab({
           <IosButton variant="secondary" onClick={() => setGdprSheetOpen(false)}>
             {dict.common.cancel}
           </IosButton>
-          <IosButton variant="destructive" loading={deleting} onClick={() => void handleConfirmDelete()}>
+          <IosButton
+            variant="destructive"
+            loading={deleting}
+            onClick={() => void handleConfirmDelete()}
+          >
             {dict.common.delete}
           </IosButton>
         </div>
