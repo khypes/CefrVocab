@@ -45,7 +45,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/35 backdrop-blur-sm"
             aria-hidden="true"
           />
 
@@ -61,12 +61,8 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.45 }}
             onDragEnd={handleDragEnd}
-            className="safe-pb relative z-10 w-full max-w-md rounded-t-[26px] border-t px-5 pt-3"
-            style={{
-              backgroundColor: "var(--bg-surface)",
-              borderColor: "var(--border-subtle)",
-              boxShadow: "var(--shadow-sheet)",
-            }}
+            className="liquid-glass safe-pb relative z-10 w-full max-w-md rounded-t-[34px] px-5 pt-3"
+            style={{ boxShadow: "inset 0 1px 0 var(--glass-highlight), var(--shadow-sheet)" }}
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-neutral-400/40" />
 

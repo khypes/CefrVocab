@@ -137,7 +137,7 @@ export default function StudentAppPage() {
             : undefined;
 
   return (
-    <div className="min-h-screen pb-24">
+    <div className="min-h-screen pb-32">
       <GlassHeader title={headerTitle} subtitle={headerSubtitle} />
 
       <main className="mx-auto max-w-md px-4 pt-4">

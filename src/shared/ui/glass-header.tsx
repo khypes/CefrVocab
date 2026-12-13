@@ -10,7 +10,7 @@ export interface GlassHeaderProps {
 }
 
 /**
- * Sticky iOS glassmorphism top bar respecting Telegram safe-area-inset-top.
+ * Sticky Liquid Glass top bar respecting Telegram safe-area-inset-top.
  */
 export function GlassHeader({
   title,
@@ -22,10 +22,9 @@ export function GlassHeader({
   return (
     <header
       className={cn(
-        "ios-glass safe-pt sticky top-0 z-30 border-b px-4 pb-3 transition-colors",
+        "liquid-glass safe-pt sticky top-0 z-30 rounded-b-[28px] px-4 pb-3 transition-colors",
         className,
       )}
-      style={{ borderColor: "var(--border-subtle)" }}
     >
       <div className="mx-auto flex max-w-md items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
