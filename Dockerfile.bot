@@ -12,8 +12,8 @@ COPY bot/package.json ./package.json
 RUN npm install --no-audit --no-fund
 
 # The bot shares the web app's Prisma schema, so the client is generated from it.
-COPY prisma/schema.prisma ../prisma/schema.prisma
-RUN npx prisma generate --schema=../prisma/schema.prisma
+COPY prisma/schema.prisma ./prisma/schema.prisma
+RUN npx prisma generate --schema=prisma/schema.prisma
 
 COPY bot/tsconfig.json ./tsconfig.json
 COPY bot/src ./src
