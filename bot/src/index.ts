@@ -1,55 +1,28 @@
-import { Bot, InlineKeyboard } from "grammy";
+import { Bot } from "grammy";
 import cron from "node-cron";
 import { config } from "./config.js";
 import { prisma } from "./db.js";
-import { messages } from "./messages.js";
+import { registerHandlers } from "./handlers.js";
 import { sendDueReminders } from "./reminders.js";
 
 const bot = new Bot(config.botToken);
-const webAppUrl = `${config.appUrl}/app`;
-
-bot.command("start", async (ctx) => {
-  const keyboard = new InlineKeyboard().webApp(messages.openButton, webAppUrl);
-  await ctx.reply(messages.welcome(ctx.from?.first_name ?? "do'st"), { reply_markup: keyboard });
-});
-
-bot.command("help", (ctx) => ctx.reply(messages.help));
-
-async function setReminders(telegramId: number | undefined, enabled: boolean): Promise<boolean> {
-  if (!telegramId) return false;
-  const result = await prisma.user.updateMany({
-    where: { telegramId: BigInt(telegramId) },
-    data: { remindersEnabled: enabled },
-  });
-  return result.count > 0;
-}
-
-bot.command("eslatma_on", async (ctx) => {
-  const ok = await setReminders(ctx.from?.id, true);
-  await ctx.reply(ok ? messages.remindersOn : messages.needStart);
-});
-
-bot.command("eslatma_off", async (ctx) => {
-  const ok = await setReminders(ctx.from?.id, false);
-  await ctx.reply(ok ? messages.remindersOff : messages.needStart);
-});
+registerHandlers(bot);
 
 bot.catch((err) => {
   console.error("bot error:", err.error);
 });
 
 async function main() {
-  await bot.api.setChatMenuButton({
-    menu_button: { type: "web_app", text: messages.openButton, web_app: { url: webAppUrl } },
-  });
+  await bot.api.setChatMenuButton({ menu_button: { type: "commands" } });
   await bot.api.setMyCommands([
-    { command: "start", description: "Ilovani ochish" },
-    { command: "eslatma_on", description: "Kunlik eslatmani yoqish" },
-    { command: "eslatma_off", description: "Kunlik eslatmani o'chirish" },
+    { command: "quiz", description: "Kunlik quiz" },
+    { command: "test", description: "Darajani aniqlash (A1–B2)" },
+    { command: "stats", description: "Statistika va streak" },
+    { command: "settings", description: "Kunlik maqsad va eslatma" },
     { command: "help", description: "Yordam" },
   ]);
 
-  // Every hour at minute 0 (UTC): users choose their reminder hour in UTC.
+  // Har soat boshida (UTC): foydalanuvchilar eslatma soatini UTC da saqlaydi.
   cron.schedule(
     "0 * * * *",
     () => {
@@ -68,7 +41,7 @@ async function main() {
   process.once("SIGINT", shutdown);
   process.once("SIGTERM", shutdown);
 
-  console.log("Bot started (long polling).");
+  console.log("Quiz bot started (long polling).");
   await bot.start({ drop_pending_updates: true });
 }
 

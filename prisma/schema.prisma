@@ -88,6 +88,7 @@ model User {
   rollbacks        ImportJob[]     @relation("AdminRollbacks")
   auditLogs        AuditLog[]
   broadcastJobs    BroadcastJob[]
+  botQuestions     BotQuestion[]
 
   @@index([role])
   @@index([remindersEnabled, isBlocked])
@@ -297,4 +298,29 @@ model WordAudio {
   word      Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
 
   @@unique([wordId, kind])
+}
+
+/// Telegram bot viktorinasi: har bir yuborilgan savol (holat bazada, bot qayta ishga tushsa ham saqlanadi).
+model BotQuestion {
+  id           String    @id @default(cuid())
+  userId       String
+  wordId       String
+  mode         String    // "quiz" | "placement"
+  kind         String    // "en_uz" | "uz_en" | "cloze"
+  /// [{ "wordId": string, "text": string }]
+  options      Json
+  correctIndex Int
+  /// Daraja aniqlash testi uchun: savol qaysi darajadan va qaysi testga tegishli
+  level        String?
+  runId        String?
+  position     Int?
+  chosenIndex  Int?
+  isCorrect    Boolean?
+  createdAt    DateTime  @default(now())
+  answeredAt   DateTime?
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([runId, position])
 }

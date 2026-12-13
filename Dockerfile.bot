@@ -1,20 +1,25 @@
-# Railway worker for the Telegram bot (long polling + hourly reminder cron).
+# Railway worker for the Telegram quiz bot (long polling + hourly reminder cron).
+# Layout inside the image mirrors the repo so the bot's relative imports
+# (../../src/features/...) resolve to the shared pure SM-2 / quiz / placement logic.
 FROM node:22-slim
 
 RUN apt-get update -y && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+WORKDIR /app/bot
 
 COPY bot/package.json ./package.json
 RUN npm install --no-audit --no-fund
 
 # The bot shares the web app's Prisma schema, so the client is generated from it.
-COPY prisma/schema.prisma ./prisma/schema.prisma
-RUN npx prisma generate --schema=prisma/schema.prisma
+COPY prisma/schema.prisma ../prisma/schema.prisma
+RUN npx prisma generate --schema=../prisma/schema.prisma
 
 COPY bot/tsconfig.json ./tsconfig.json
 COPY bot/src ./src
+COPY src/features/srs /app/src/features/srs
+COPY src/features/placement/placement.ts /app/src/features/placement/placement.ts
+COPY src/features/quiz /app/src/features/quiz
 
 ENV NODE_ENV=production
 CMD ["npm", "start"]
