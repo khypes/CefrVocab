@@ -7,16 +7,16 @@ export interface IosCardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * iOS-styled surface card with 20px-24px radius, subtle hairline border, and soft elevation shadow.
+ * iOS 26 surface card: 26px continuous-feel radius, glass hairline edge with a specular top highlight.
  */
 export function IosCard({ children, className, padded = true, style, ...rest }: IosCardProps) {
   return (
     <div
-      className={cn("rounded-[22px] border transition-colors", padded && "p-4 sm:p-5", className)}
+      className={cn("rounded-[26px] border transition-colors", padded && "p-4 sm:p-5", className)}
       style={{
         backgroundColor: "var(--bg-surface)",
-        borderColor: "var(--border-subtle)",
-        boxShadow: "var(--shadow-ios)",
+        borderColor: "var(--glass-edge)",
+        boxShadow: "inset 0 1px 0 var(--glass-highlight), var(--shadow-ios)",
         ...style,
       }}
       {...rest}

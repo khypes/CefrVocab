@@ -14,9 +14,9 @@ export interface IosButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 const VARIANT_CLASSES: Record<IosButtonVariant, string> = {
-  primary: "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm",
-  secondary:
-    "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]",
+  primary:
+    "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_color-mix(in_srgb,var(--accent)_32%,transparent)]",
+  secondary: "liquid-glass liquid-glass-interactive text-[var(--text-primary)]",
   ghost: "bg-transparent text-[var(--accent)] hover:bg-black/5 dark:hover:bg-white/5",
   destructive: "bg-[var(--danger)]/12 text-[var(--danger)]",
 };
@@ -40,7 +40,7 @@ export function IosButton({
       type="button"
       disabled={isDisabled}
       className={cn(
-        "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition-transform active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
         VARIANT_CLASSES[variant],
         fullWidth && "w-full",
         className,
