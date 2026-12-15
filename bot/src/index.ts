@@ -8,11 +8,27 @@ import { sendDueReminders } from "./reminders.js";
 const bot = new Bot(config.botToken);
 registerHandlers(bot);
 
-bot.catch((err) => {
+bot.use(async (ctx, next) => {
+  console.log(
+    `update ${ctx.update.update_id} from ${ctx.from?.id ?? "?"}: ${(ctx.message?.text ?? ctx.callbackQuery?.data ?? ctx.update.message) ? "message" : "other"}`,
+  );
+  await next();
+});
+
+bot.catch(async (err) => {
   console.error("bot error:", err.error);
+  try {
+    await err.ctx.reply("⚠️ Xatolik yuz berdi. Birozdan keyin qayta urinib ko'ring.");
+  } catch {
+    // ignore
+  }
 });
 
 async function main() {
+  const me = await bot.api.getMe();
+  console.log(`Logged in as @${me.username}`);
+  await prisma.$queryRaw`SELECT 1`;
+  console.log("Database connection OK");
   await bot.api.setChatMenuButton({ menu_button: { type: "commands" } });
   await bot.api.setMyCommands([
     { command: "quiz", description: "Quizni boshlash" },
