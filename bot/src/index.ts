@@ -15,11 +15,8 @@ bot.catch((err) => {
 async function main() {
   await bot.api.setChatMenuButton({ menu_button: { type: "commands" } });
   await bot.api.setMyCommands([
-    { command: "quiz", description: "Kunlik quiz" },
-    { command: "test", description: "Darajani aniqlash (A1–B2)" },
-    { command: "stats", description: "Statistika va streak" },
-    { command: "settings", description: "Kunlik maqsad va eslatma" },
-    { command: "help", description: "Yordam" },
+    { command: "quiz", description: "Quizni boshlash" },
+    { command: "start", description: "Menyu" },
   ]);
 
   // Har soat boshida (UTC): foydalanuvchilar eslatma soatini UTC da saqlaydi.
