@@ -37,7 +37,8 @@ export function welcomeText(firstName: string, level: string | null): string {
 export function welcomeKeyboard(hasLevel: boolean, appUrl?: string): InlineKeyboard {
   const kb = new InlineKeyboard();
   if (hasLevel) {
-    kb.text("▶️ Quizni boshlash", "qn").text("📈 Statistika", "stats").row();
+    kb.text("▶️ Quiz", "qn").row();
+    kb.text("📈 Statistika", "stats").text("⚙️ Sozlamalar", "settings").row();
     kb.text("📊 Darajani qayta aniqlash", "pt");
   } else {
     kb.text("📊 Darajani aniqlash", "pt").row();
@@ -47,13 +48,14 @@ export function welcomeKeyboard(hasLevel: boolean, appUrl?: string): InlineKeybo
   return kb;
 }
 
+export const MENU_BUTTON = "🏠 Menyu";
+
 export const HELP_TEXT =
-  `<b>Buyruqlar</b>\n` +
+  `<b>Qanday ishlaydi</b>\n` +
   `/quiz: kunlik quiz (takrorlash + yangi so'zlar)\n` +
-  `/test: darajangizni aniqlash (A1–B2)\n` +
-  `/stats: statistika va streak\n` +
-  `/settings: kunlik maqsad va eslatma\n` +
-  `/help: shu yordam`;
+  `/start: menyu (statistika, sozlamalar, daraja testi)\n\n` +
+  `Savollar tarjima, teskari tarjima va gapdagi bo'sh joy ko'rinishida keladi. ` +
+  `Xato qilingan so'z ertaga qaytadi, to'g'ri bo'lsa oraliq kengayadi (SM-2).`;
 
 // ---- Daraja aniqlash testi -------------------------------------------------------------
 
@@ -94,7 +96,9 @@ export function placementResultText(result: PlacementResult): string {
   );
 }
 
-export const placementResultKeyboard = new InlineKeyboard().text("▶️ Quizni boshlash", "qn");
+export const placementResultKeyboard = new InlineKeyboard()
+  .text("▶️ Quizni boshlash", "qn")
+  .text(MENU_BUTTON, "menu");
 
 // ---- Kunlik quiz -----------------------------------------------------------------------
 
@@ -138,7 +142,11 @@ export function quizResultText(params: {
 }
 
 export function quizResultKeyboard(wordId: string): InlineKeyboard {
-  return new InlineKeyboard().text("🔊 Talaffuz", `snd:${wordId}`).text("Keyingi ▶️", "qn");
+  return new InlineKeyboard()
+    .text("🔊 Talaffuz", `snd:${wordId}`)
+    .text("Keyingi ▶️", "qn")
+    .row()
+    .text(MENU_BUTTON, "menu");
 }
 
 export function quizDoneText(reason: "goal" | "empty", streak: number): string {
@@ -148,7 +156,9 @@ export function quizDoneText(reason: "goal" | "empty", streak: number): string {
     : `👏 Hozircha takrorlash kerak so'z qolmadi.${streakLine}\n\nYangi so'zlar tugagan bo'lishi mumkin: admin yangi lug'at qo'shganda davom etasiz.`;
 }
 
-export const quizDoneKeyboard = new InlineKeyboard().text("📈 Statistika", "stats");
+export const quizDoneKeyboard = new InlineKeyboard()
+  .text("📈 Statistika", "stats")
+  .text(MENU_BUTTON, "menu");
 
 // ---- Statistika va sozlamalar ---------------------------------------------------------
 
@@ -199,5 +209,6 @@ export function settingsKeyboard(goal: number, remindersOn: boolean, localHour: 
     kb.text(hour === localHour && remindersOn ? `✅ ${hour}:00` : `${hour}:00`, `sh:${hour}`);
     if (i === 2) kb.row();
   });
+  kb.row().text(MENU_BUTTON, "menu");
   return kb;
 }

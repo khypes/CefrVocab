@@ -8,6 +8,7 @@ import {
   GOAL_OPTIONS,
   HELP_TEXT,
   HOUR_OPTIONS,
+  MENU_BUTTON,
   optionsKeyboard,
   placementQuestionText,
   placementResultKeyboard,
@@ -81,10 +82,12 @@ async function ack(ctx: Context, text?: string): Promise<void> {
 // ---- /start, /help -----------------------------------------------------------------------
 
 const handleStart: Handler = async (ctx, user) => {
-  await ctx.reply(welcomeText(user.firstName, user.placementLevel), {
-    ...HTML,
-    reply_markup: welcomeKeyboard(user.placementLevel !== null, config.appUrl),
-  });
+  await ack(ctx);
+  await show(
+    ctx,
+    welcomeText(user.firstName, user.placementLevel),
+    welcomeKeyboard(user.placementLevel !== null, config.appUrl),
+  );
 };
 
 // ---- Daraja aniqlash testi ---------------------------------------------------------------
@@ -364,6 +367,7 @@ export function registerHandlers(bot: Bot): void {
   bot.command("stats", withUser(handleStats));
   bot.command("settings", withUser(handleSettings));
 
+  bot.callbackQuery("menu", withUser(handleStart));
   bot.callbackQuery("pt", withUser(handlePlacementStart));
   bot.callbackQuery(/^pa:([^:]+):(-?\d+)$/, withUser(handlePlacementAnswer));
   bot.callbackQuery("qn", withUser(handleQuiz));
