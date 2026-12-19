@@ -156,6 +156,11 @@ const handlePlacementAnswer: Handler = async (ctx, user) => {
 
 // ---- Kunlik quiz ---------------------------------------------------------------------------
 
+/** Daraja hali aniqlanmagan bo'lsa, savol tagida testga o'tish tugmasi ko'rsatiladi. */
+function withLevelHint(kb: InlineKeyboard, noLevel: boolean): InlineKeyboard {
+  return noLevel ? kb.row().text("📊 Darajani aniqlash", "pt") : kb;
+}
+
 const handleQuiz: Handler = async (ctx, user) => {
   await ack(ctx);
   const next = await nextQuizQuestion(user);
@@ -172,7 +177,10 @@ const handleQuiz: Handler = async (ctx, user) => {
   await show(
     ctx,
     quizQuestionText(next.question.kind, next.question.stem, next.word, next.isNew),
-    optionsKeyboard("qa", next.questionId, next.question.options, false),
+    withLevelHint(
+      optionsKeyboard("qa", next.questionId, next.question.options, false),
+      user.placementLevel === null,
+    ),
   );
 };
 
@@ -351,19 +359,7 @@ export function registerHandlers(bot: Bot): void {
     withUser(async (ctx) => void (await ctx.reply(HELP_TEXT, HTML))),
   );
   bot.command("test", withUser(handlePlacementStart));
-  bot.command(
-    "quiz",
-    withUser(async (ctx, user) => {
-      if (user.placementLevel === null) {
-        await ctx.reply(welcomeText(user.firstName, null), {
-          ...HTML,
-          reply_markup: welcomeKeyboard(false, config.appUrl),
-        });
-        return;
-      }
-      await handleQuiz(ctx, user);
-    }),
-  );
+  bot.command("quiz", withUser(handleQuiz));
   bot.command("stats", withUser(handleStats));
   bot.command("settings", withUser(handleSettings));
 
