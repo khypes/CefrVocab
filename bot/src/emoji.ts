@@ -12,6 +12,18 @@ export const EMOJI_SLOTS = [
   { key: "stats", label: "Statistika", fallback: "📈" },
   { key: "new", label: "Yangi so'z", fallback: "🆕" },
   { key: "repeat", label: "Takrorlash", fallback: "🔁" },
+  { key: "hello", label: "Salomlashish", fallback: "👋" },
+  { key: "trophy", label: "O'zlashtirilgan", fallback: "🏆" },
+  { key: "clock", label: "Takrorlash vaqti", fallback: "⏰" },
+  { key: "target", label: "Aniqlik", fallback: "🎯" },
+  { key: "settings", label: "Sozlamalar", fallback: "⚙️" },
+  { key: "freeze", label: "Freeze", fallback: "❄️" },
+  { key: "clap", label: "Qoyil", fallback: "👏" },
+  { key: "bell", label: "Eslatma", fallback: "🔔" },
+  { key: "brain", label: "Bilim", fallback: "🧠" },
+  { key: "rocket", label: "Boshlash", fallback: "🚀" },
+  { key: "star", label: "Yulduz", fallback: "⭐" },
+  { key: "idea", label: "Maslahat", fallback: "💡" },
 ] as const;
 
 export type EmojiSlot = (typeof EMOJI_SLOTS)[number]["key"];

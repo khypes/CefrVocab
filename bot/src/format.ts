@@ -27,7 +27,7 @@ function buttonLabel(text: string): string {
 
 export function welcomeText(firstName: string, level: string | null): string {
   const intro =
-    `Salom, <b>${esc(firstName)}</b>! 👋\n\n` +
+    `Salom, <b>${esc(firstName)}</b>! ${em("hello")}\n\n` +
     `Bu CEFR (A1–B2) lug'at viktorinasi. Savollar shu yerning o'zida, tugmalar orqali: ` +
     `ilova ochish shart emas.\n\n`;
   return level
@@ -135,8 +135,8 @@ export function quizResultText(params: {
   let streakLine = "";
   if (params.streakChanged) {
     streakLine = `\n${em("streak")} Streak: <b>${params.streak}</b> kun`;
-    if (params.usedFreeze) streakLine += " (freeze ishlatildi ❄️)";
-    if (params.earnedFreeze) streakLine += "  +1 freeze ❄️";
+    if (params.usedFreeze) streakLine += ` (freeze ishlatildi ${em("freeze")})`;
+    if (params.earnedFreeze) streakLine += `  +1 freeze ${em("freeze")}`;
   }
   return (
     `${head}\n\n` +
@@ -159,7 +159,7 @@ export function quizDoneText(reason: "goal" | "empty", streak: number): string {
   const streakLine = streak > 0 ? `\n${em("streak")} Streak: <b>${streak}</b> kun` : "";
   return reason === "goal"
     ? `${em("done")} <b>Bugungi reja bajarildi!</b>${streakLine}\n\nErtaga yangi takrorlashlar kutadi. Ko'proq so'z o'rganmoqchi bo'lsangiz, Menyu → Sozlamalar bo'limida kunlik maqsadni oshiring.`
-    : `👏 Hozircha takrorlash kerak so'z qolmadi.${streakLine}\n\nYangi so'zlar tugagan bo'lishi mumkin: admin yangi lug'at qo'shganda davom etasiz.`;
+    : `${em("clap")} Hozircha takrorlash kerak so'z qolmadi.${streakLine}\n\nYangi so'zlar tugagan bo'lishi mumkin: admin yangi lug'at qo'shganda davom etasiz.`;
 }
 
 export const quizDoneKeyboard = new InlineKeyboard()
@@ -182,9 +182,9 @@ export function statsText(params: {
     `Daraja: <b>${params.level ?? "aniqlanmagan"}</b>\n` +
     `${em("streak")} Streak: <b>${params.streak}</b> kun (rekord: ${params.longest})\n` +
     `${em("book")} O'rganilayotgan so'zlar: <b>${params.started}</b>\n` +
-    `🏆 Mustahkam o'zlashtirilgan: <b>${params.mastered}</b>\n` +
-    `⏰ Hozir takrorlash kerak: <b>${params.due}</b>\n` +
-    `🎯 Oxirgi 7 kun aniqligi: <b>${params.accuracy === null ? "-" : `${params.accuracy}%`}</b>`
+    `${em("trophy")} Mustahkam o'zlashtirilgan: <b>${params.mastered}</b>\n` +
+    `${em("clock")} Hozir takrorlash kerak: <b>${params.due}</b>\n` +
+    `${em("target")} Oxirgi 7 kun aniqligi: <b>${params.accuracy === null ? "-" : `${params.accuracy}%`}</b>`
   );
 }
 
@@ -193,7 +193,7 @@ export const HOUR_OPTIONS = [7, 9, 12, 18, 20, 22];
 
 export function settingsText(goal: number, remindersOn: boolean, localHour: number): string {
   return (
-    `⚙️ <b>Sozlamalar</b>\n\n` +
+    `${em("settings")} <b>Sozlamalar</b>\n\n` +
     `Kunlik yangi so'zlar: <b>${goal}</b>\n` +
     `Eslatma: <b>${remindersOn ? `yoqilgan, soat ${String(localHour).padStart(2, "0")}:00` : "o'chirilgan"}</b>`
   );
