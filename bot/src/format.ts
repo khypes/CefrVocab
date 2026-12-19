@@ -26,13 +26,14 @@ function buttonLabel(text: string): string {
 }
 
 export function welcomeText(firstName: string, level: string | null): string {
-  const intro =
-    `Salom, <b>${esc(firstName)}</b>! ${em("hello")}\n\n` +
-    `Bu CEFR (A1–B2) lug'at viktorinasi. Savollar shu yerning o'zida, tugmalar orqali: ` +
-    `ilova ochish shart emas.\n\n`;
-  return level
-    ? `${intro}Sizning darajangiz: <b>${esc(level)}</b>. Boshlaymizmi?`
-    : `${intro}Avval darajangizni aniqlaymiz (20 ta qisqa savol), shunda sizga mos so'zlar beriladi.`;
+  const greeting = `Salom, <b>${esc(firstName)}</b>! ${em("hello")}`;
+  const about =
+    `<blockquote>Bu CEFR (A1–B2) lug'at viktorinasi.\n` +
+    `Savollar shu yerning o'zida, tugmalar orqali: ilova ochish shart emas.</blockquote>`;
+  const status = level
+    ? `<blockquote>${em("level")} Sizning darajangiz: <b>${esc(level)}</b>\nBoshlaymizmi?</blockquote>`
+    : `<blockquote>${em("test")} Avval darajangizni aniqlaymiz (20 ta qisqa savol), shunda sizga mos so'zlar beriladi.</blockquote>`;
+  return `${greeting}\n\n${about}\n${status}`;
 }
 
 export function welcomeKeyboard(
