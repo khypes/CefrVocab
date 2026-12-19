@@ -36,6 +36,7 @@ function adminOnly(handler: AdminHandler) {
     const user = await ensureUser(ctx);
     if (!user || user.isBlocked || !isAdmin(user)) {
       if (ctx.callbackQuery) await ctx.answerCallbackQuery().catch(() => undefined);
+      else await ctx.reply("Bu bo'lim faqat adminlar uchun.");
       return;
     }
     await handler(ctx, user);
@@ -60,7 +61,7 @@ const showEmojiList: AdminHandler = async (ctx, user) => {
   states.delete(Number(user.telegramId));
   const kb = new InlineKeyboard();
   EMOJI_SLOTS.forEach((slot, i) => {
-    kb.text(`${hasEmoji(slot.key) ? "✨" : "▫️"} ${slot.fallback} ${slot.label}`, `ae:${slot.key}`);
+    kb.text(`${hasEmoji(slot.key) ? "✨" : ""}${slot.fallback} ${slot.label}`, `ae:${slot.key}`);
     if (i % 2 === 1) kb.row();
   });
   kb.row().text("⬅️ Admin panel", "ad");

@@ -10,7 +10,13 @@ export async function ensureUser(ctx: Context): Promise<User | null> {
 
   const telegramId = BigInt(from.id);
   const existing = await prisma.user.findUnique({ where: { telegramId } });
-  if (existing) return existing;
+  if (existing) {
+    // SUPER_ADMIN_TELEGRAM_ID keyinroq qo'shilgan bo'lsa ham, egasi super admin bo'lib qoladi.
+    if (String(from.id) === config.superAdminTelegramId && existing.role !== Role.SUPER_ADMIN) {
+      return prisma.user.update({ where: { id: existing.id }, data: { role: Role.SUPER_ADMIN } });
+    }
+    return existing;
+  }
 
   return prisma.user.create({
     data: {
