@@ -2,17 +2,21 @@ import { Bot } from "grammy";
 import cron from "node-cron";
 import { config } from "./config.js";
 import { prisma } from "./db.js";
+import { registerAdmin } from "./admin.js";
+import { loadEmoji } from "./emoji.js";
 import { registerHandlers } from "./handlers.js";
 import { sendDueReminders } from "./reminders.js";
 
 const bot = new Bot(config.botToken);
 registerHandlers(bot);
+registerAdmin(bot);
 
 bot.catch((err) => {
   console.error("bot error:", err.error);
 });
 
 async function main() {
+  await loadEmoji();
   await bot.api.setChatMenuButton({ menu_button: { type: "commands" } });
   await bot.api.setMyCommands([
     { command: "quiz", description: "Quizni boshlash" },

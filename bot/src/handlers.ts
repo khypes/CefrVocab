@@ -32,7 +32,7 @@ import { WORD_SELECT } from "./words.js";
 
 type Handler = (ctx: Context, user: User) => Promise<void>;
 
-const HTML = { parse_mode: "HTML" as const };
+export const HTML = { parse_mode: "HTML" as const };
 const offsetHours = Math.round(config.utcOffsetMin / 60);
 
 function utcHourFromLocal(localHour: number): number {
@@ -56,7 +56,7 @@ function withUser(handler: Handler) {
 }
 
 /** Xabarni tahrirlaydi (tugma bosilganda) yoki yangi xabar yuboradi (buyruq kelganda). */
-async function show(
+export async function show(
   ctx: Context,
   text: string,
   reply_markup?: import("grammy").InlineKeyboard,
@@ -74,7 +74,7 @@ async function show(
   await ctx.reply(text, { ...HTML, reply_markup });
 }
 
-async function ack(ctx: Context, text?: string): Promise<void> {
+export async function ack(ctx: Context, text?: string): Promise<void> {
   if (ctx.callbackQuery)
     await ctx.answerCallbackQuery(text ? { text } : undefined).catch(() => undefined);
 }

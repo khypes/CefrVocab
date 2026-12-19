@@ -324,3 +324,10 @@ model BotQuestion {
   @@index([userId, createdAt])
   @@index([runId, position])
 }
+
+/// Botning sozlamalari (masalan premium emoji ID lari). Kalit-qiymat jadvali.
+model BotSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
