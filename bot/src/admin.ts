@@ -36,6 +36,7 @@ function adminOnly(handler: AdminHandler) {
     const user = await ensureUser(ctx);
     if (!user || user.isBlocked || !isAdmin(user)) {
       if (ctx.callbackQuery) await ctx.answerCallbackQuery().catch(() => undefined);
+      else await ctx.reply("Bu bo'lim faqat adminlar uchun.");
       return;
     }
     await handler(ctx, user);

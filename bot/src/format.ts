@@ -35,7 +35,11 @@ export function welcomeText(firstName: string, level: string | null): string {
     : `${intro}Avval darajangizni aniqlaymiz (20 ta qisqa savol), shunda sizga mos so'zlar beriladi.`;
 }
 
-export function welcomeKeyboard(hasLevel: boolean, appUrl?: string): InlineKeyboard {
+export function welcomeKeyboard(
+  hasLevel: boolean,
+  appUrl?: string,
+  isAdmin = false,
+): InlineKeyboard {
   const kb = new InlineKeyboard();
   if (hasLevel) {
     kb.text("▶️ Quiz", "qn").row();
@@ -45,6 +49,7 @@ export function welcomeKeyboard(hasLevel: boolean, appUrl?: string): InlineKeybo
     kb.text("📊 Darajani aniqlash", "pt").row();
     kb.text("▶️ Testsiz boshlash", "qn");
   }
+  if (isAdmin) kb.row().text("🛠 Admin panel", "ad");
   if (appUrl) kb.row().webApp("📱 Ilovani ochish", `${appUrl}/app`);
   return kb;
 }

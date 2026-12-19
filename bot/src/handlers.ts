@@ -86,7 +86,7 @@ const handleStart: Handler = async (ctx, user) => {
   await show(
     ctx,
     welcomeText(user.firstName, user.placementLevel),
-    welcomeKeyboard(user.placementLevel !== null, config.appUrl),
+    welcomeKeyboard(user.placementLevel !== null, config.appUrl, user.role !== "STUDENT"),
   );
 };
 
