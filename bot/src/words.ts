@@ -32,3 +32,7 @@ export async function levelPool(level: string | null): Promise<WordLite[]> {
   poolCache.set(key, { at: Date.now(), words });
   return words;
 }
+
+export function clearPoolCache(): void {
+  poolCache.clear();
+}

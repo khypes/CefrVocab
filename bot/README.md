@@ -20,6 +20,10 @@ To'liq mustaqil Telegram quiz-bot: WebApp shart emas. Bot to'g'ridan-to'g'ri baz
      `NEXT_PUBLIC_APP_URL` (faqat WebApp tugmasi kerak bo'lsa)
 3. Faqat bitta replica. Ikkita long-polling nusxa 409 xatosi beradi.
 
+## Admin
+
+Admin `/admin` yozadi (buyruqlar ro'yxatida ko'rinmaydi): premium emoji o'rnatish, yangi so'zlar qo'shish (`so'z | tarjima | ta'rif | misol | misol tarjimasi | transkripsiya | turi`), super admin yangi admin qo'shadi. `SUPER_ADMIN_TELEGRAM_ID` egasi avtomatik super admin bo'ladi.
+
 Bot jadvallari (`BotQuestion`, `WordAudio`) Vercel build'dagi `prisma db push` orqali yaratiladi,
 shuning uchun avval shu o'zgarishlar `main` ga qo'shilib, Vercel deploy tugashi kerak.
 

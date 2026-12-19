@@ -2,6 +2,7 @@ import { InlineKeyboard } from "grammy";
 import type { QuestionKind, QuestionOption } from "../../src/features/quiz/questions.js";
 import type { PlacementLevel, PlacementResult } from "../../src/features/placement/placement.js";
 import type { QuizWord } from "./quiz.js";
+import { em } from "./emoji.js";
 
 export function esc(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -66,7 +67,7 @@ export function placementQuestionText(
   total: number,
 ): string {
   const ipa = transcription ? `\n<i>${esc(transcription)}</i>` : "";
-  return `📊 <b>Daraja testi</b>  ${index}/${total}\n\n<b>${esc(word)}</b>${ipa}\n\nTarjimasini tanlang:`;
+  return `${em("test")} <b>Daraja testi</b>  ${index}/${total}\n\n<blockquote><b>${esc(word)}</b>${ipa}</blockquote>\nTarjimasini tanlang:`;
 }
 
 export function optionsKeyboard(
@@ -89,7 +90,7 @@ export function placementResultText(result: PlacementResult): string {
     return t.total > 0 ? `${level}: ${t.correct}/${t.total}` : null;
   });
   return (
-    `🎓 <b>Sizning darajangiz: ${result.level}</b> (${LEVEL_NAMES[result.level]})\n\n` +
+    `${em("level")} <b>Sizning darajangiz: ${result.level}</b> (${LEVEL_NAMES[result.level]})\n\n` +
     `To'g'ri javoblar: ${result.score}/${result.total}\n` +
     `${lines.filter(Boolean).join("  ·  ")}\n\n` +
     `Endi quiz shu darajadagi so'zlardan boshlanadi.`
@@ -103,9 +104,9 @@ export const placementResultKeyboard = new InlineKeyboard()
 // ---- Kunlik quiz -----------------------------------------------------------------------
 
 export function quizQuestionText(kind: QuestionKind, stem: string, word: QuizWord, isNew: boolean) {
-  const badge = isNew ? "🆕 Yangi so'z" : "🔁 Takrorlash";
+  const badge = isNew ? `${em("new")} Yangi so'z` : `${em("repeat")} Takrorlash`;
   const ipa = kind === "en_uz" && word.transcription ? `\n<i>${esc(word.transcription)}</i>` : "";
-  return `${badge}  ·  ${esc(word.deck.level)}\n\n<b>${esc(stem)}</b>${ipa}\n\n${KIND_PROMPT[kind]}:`;
+  return `${badge}  ·  ${esc(word.deck.level)}\n\n<blockquote><b>${esc(stem)}</b>${ipa}</blockquote>\n${KIND_PROMPT[kind]}:`;
 }
 
 export function quizResultText(params: {
@@ -120,23 +121,23 @@ export function quizResultText(params: {
 }): string {
   const { word } = params;
   const head = params.correct
-    ? "✅ <b>To'g'ri!</b>"
-    : `❌ <b>Noto'g'ri.</b> To'g'ri javob: <b>${esc(params.correctText)}</b>`;
+    ? `${em("correct")} <b>To'g'ri!</b>`
+    : `${em("wrong")} <b>Noto'g'ri.</b> To'g'ri javob: <b>${esc(params.correctText)}</b>`;
   const ipa = word.transcription ? `  <i>${esc(word.transcription)}</i>` : "";
   const next = params.correct
     ? `Keyingi takrorlash: ${params.intervalDays} kundan keyin.`
     : "Bu so'z ertaga qayta so'raladi.";
   let streakLine = "";
   if (params.streakChanged) {
-    streakLine = `\n🔥 Streak: <b>${params.streak}</b> kun`;
+    streakLine = `\n${em("streak")} Streak: <b>${params.streak}</b> kun`;
     if (params.usedFreeze) streakLine += " (freeze ishlatildi ❄️)";
     if (params.earnedFreeze) streakLine += "  +1 freeze ❄️";
   }
   return (
     `${head}\n\n` +
-    `<b>${esc(word.word)}</b>${ipa}: ${esc(word.translationUz)}\n` +
-    `<i>${esc(word.definitionEn)}</i>\n\n` +
-    `“${esc(word.exampleSentence)}”\n${esc(word.exampleTranslationUz)}\n\n` +
+    `<blockquote><b>${esc(word.word)}</b>${ipa}: ${esc(word.translationUz)}\n` +
+    `<i>${esc(word.definitionEn)}</i></blockquote>\n` +
+    `<blockquote>“${esc(word.exampleSentence)}”\n${esc(word.exampleTranslationUz)}</blockquote>\n` +
     `${next}${streakLine}`
   );
 }
@@ -150,9 +151,9 @@ export function quizResultKeyboard(wordId: string): InlineKeyboard {
 }
 
 export function quizDoneText(reason: "goal" | "empty", streak: number): string {
-  const streakLine = streak > 0 ? `\n🔥 Streak: <b>${streak}</b> kun` : "";
+  const streakLine = streak > 0 ? `\n${em("streak")} Streak: <b>${streak}</b> kun` : "";
   return reason === "goal"
-    ? `🎉 <b>Bugungi reja bajarildi!</b>${streakLine}\n\nErtaga yangi takrorlashlar kutadi. Ko'proq so'z o'rganmoqchi bo'lsangiz, /settings da kunlik maqsadni oshiring.`
+    ? `${em("done")} <b>Bugungi reja bajarildi!</b>${streakLine}\n\nErtaga yangi takrorlashlar kutadi. Ko'proq so'z o'rganmoqchi bo'lsangiz, Menyu → Sozlamalar bo'limida kunlik maqsadni oshiring.`
     : `👏 Hozircha takrorlash kerak so'z qolmadi.${streakLine}\n\nYangi so'zlar tugagan bo'lishi mumkin: admin yangi lug'at qo'shganda davom etasiz.`;
 }
 
@@ -172,10 +173,10 @@ export function statsText(params: {
   accuracy: number | null;
 }): string {
   return (
-    `📈 <b>Statistika</b>\n\n` +
+    `${em("stats")} <b>Statistika</b>\n\n` +
     `Daraja: <b>${params.level ?? "aniqlanmagan"}</b>\n` +
-    `🔥 Streak: <b>${params.streak}</b> kun (rekord: ${params.longest})\n` +
-    `📚 O'rganilayotgan so'zlar: <b>${params.started}</b>\n` +
+    `${em("streak")} Streak: <b>${params.streak}</b> kun (rekord: ${params.longest})\n` +
+    `${em("book")} O'rganilayotgan so'zlar: <b>${params.started}</b>\n` +
     `🏆 Mustahkam o'zlashtirilgan: <b>${params.mastered}</b>\n` +
     `⏰ Hozir takrorlash kerak: <b>${params.due}</b>\n` +
     `🎯 Oxirgi 7 kun aniqligi: <b>${params.accuracy === null ? "-" : `${params.accuracy}%`}</b>`
